@@ -1,0 +1,139 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderState {
+  submitted
+  in_progress
+  ready
+  served
+  cancelled
+}
+
+enum ItemState {
+  queued
+  cooking
+  ready
+  served
+  void
+}
+
+enum UserRole {
+  ADMIN
+  OWNER
+  MANAGER
+  user
+}
+
+// ---------- MODELS ----------
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      UserRole @default(user)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Authentication {
+  token     String   @id
+  createdAt DateTime @default(now())
+}
+
+model RestaurantTable {
+  id       Int     @id @default(autoincrement())
+  code     String  @unique // e.g. "T08"
+  capacity Int     @default(4)
+  ipadUid  String? @unique // serial / UDID iPad
+  isActive Boolean @default(true)
+
+  sessions DiningSession[]
+}
+
+model DiningSession {
+  id      Int             @id @default(autoincrement())
+  tableId Int
+  table   RestaurantTable @relation(fields: [tableId], references: [id])
+
+  startedById Int // no foreign key relation to User
+  startedAt   DateTime   @default(now())
+  endedAt     DateTime?
+  state       OrderState @default(submitted)
+
+  orders Order[]
+  // Add unique partial index via SQL migration to prevent >1 active session per table
+
+  @@index([tableId])
+}
+
+model MenuCategory {
+  id        Int    @id @default(autoincrement())
+  name      String
+  sortOrder Int    @default(0)
+
+  items MenuItem[]
+}
+
+model MenuItem {
+  id         Int          @id @default(autoincrement())
+  categoryId Int
+  category   MenuCategory @relation(fields: [categoryId], references: [id])
+
+  name        String
+  description String?
+  price       Decimal @db.Decimal(12, 2)
+  isActive    Boolean @default(true)
+
+  orderItems OrderItem[]
+}
+
+model Order {
+  id        Int           @id @default(autoincrement())
+  sessionId Int
+  session   DiningSession @relation(fields: [sessionId], references: [id])
+
+  createdAt DateTime   @default(now())
+  state     OrderState @default(submitted)
+  note      String?
+
+  items OrderItem[]
+}
+
+model OrderItem {
+  id      Int   @id @default(autoincrement())
+  orderId Int
+  order   Order @relation(fields: [orderId], references: [id])
+
+  menuItemId Int
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+
+  quantity      Int
+  priceSnapshot Decimal   @db.Decimal(12, 2)
+  currentState  ItemState @default(queued)
+
+  histories OrderItemStatusHistory[]
+
+  @@index([currentState])
+}
+
+model OrderItemStatusHistory {
+  id          Int       @id @default(autoincrement())
+  orderItemId Int
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id])
+
+  oldState  ItemState?
+  newState  ItemState
+  changedAt DateTime   @default(now())
+
+  changedById Int? // no foreign key relation to User
+}

@@ -1,0 +1,507 @@
+{
+  "info": {
+    "_postman_id": "wl-menu-api-collection",
+    "name": "WL-Menu API",
+    "description": "Complete API collection for WL-Menu Restaurant Management System with automated scripts",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "wl-menu-api"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Auto-generate request timestamp",
+          "pm.globals.set(\"timestamp\", new Date().toISOString());",
+          "",
+          "// Helper functions",
+          "function getRandomEmail() {",
+          "    const timestamp = Date.now();",
+          "    return `test_${timestamp}@wlmenu.com`;",
+          "}",
+          "",
+          "function getRandomString(length = 8) {",
+          "    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';",
+          "    let result = '';",
+          "    for (let i = 0; i < length; i++) {",
+          "        result += chars.charAt(Math.floor(Math.random() * chars.length));",
+          "    }",
+          "    return result;",
+          "}",
+          "",
+          "// Generate random data for user creation",
+          "const requestName = pm.info.requestName;",
+          "if (requestName && (requestName.includes('Create User') || requestName.includes('Register'))) {",
+          "    pm.environment.set('random_email', getRandomEmail());",
+          "    pm.environment.set('random_username', `user_${getRandomString(6)}`);",
+          "    pm.environment.set('random_fullname', `Test User ${getRandomString(4)}`);",
+          "}",
+          "",
+          "// Clear tokens for login requests",
+          "if (requestName && requestName.includes('Login')) {",
+          "    pm.environment.unset('access_token');",
+          "    pm.environment.unset('refresh_token');",
+          "    pm.environment.unset('user_id');",
+          "    pm.environment.unset('user_role');",
+          "    console.log('� Login request - tokens cleared');",
+          "}",
+          "",
+          "console.log(`� ${pm.request.method} ${pm.request.url}`);"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": ["{{base_url}}"],
+              "path": ["login"]
+            },
+            "description": "Login dengan username dan password untuk mendapatkan access token dan refresh token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login successful', function() {",
+                  "    pm.response.to.have.status(201);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.status).to.eql('success');",
+                  "    pm.expect(response.data).to.have.property('accessToken');",
+                  "    pm.expect(response.data).to.have.property('refreshToken');",
+                  "    ",
+                  "    // Save tokens to environment",
+                  "    pm.environment.set('access_token', response.data.accessToken);",
+                  "    pm.environment.set('refresh_token', response.data.refreshToken);",
+                  "    ",
+                  "    console.log('✅ Login successful - tokens saved');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/authentications",
+              "host": ["{{base_url}}"],
+              "path": ["authentications"]
+            },
+            "description": "Refresh access token menggunakan refresh token"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/logout",
+              "host": ["{{base_url}}"],
+              "path": ["logout"]
+            },
+            "description": "Logout dan hapus refresh token dari database"
+          }
+        }
+      ]
+    },
+    {
+      "name": "👥 Users",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            },
+            "description": "Mendapatkan semua users (hanya admin)"
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_id}}"]
+            },
+            "description": "Mendapatkan detail user berdasarkan ID"
+          }
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"{{random_fullname}}\",\n  \"email\": \"{{random_email}}\",\n  \"password\": \"password123\",\n  \"role\": \"waiter\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            },
+            "description": "Membuat user baru (hanya admin)"
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Updated Name\",\n  \"email\": \"updated@wlmenu.com\",\n  \"role\": \"chef\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{created_user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{created_user_id}}"]
+            },
+            "description": "Update data user (hanya admin)"
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/{{created_user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{created_user_id}}"]
+            },
+            "description": "Hapus user (hanya admin)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🍽️ Menu",
+      "item": [
+        {
+          "name": "Get All Menu Items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/menu/items",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "menu", "items"]
+            },
+            "description": "Mendapatkan semua menu items yang aktif"
+          }
+        },
+        {
+          "name": "Get Menu Item by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/menu/{{sample_menu_item_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["menu", "{{sample_menu_item_id}}"]
+            },
+            "description": "Mendapatkan detail menu item berdasarkan ID"
+          }
+        },
+        {
+          "name": "Create Menu Item",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"category-id-here\",\n  \"name\": \"New Menu Item\",\n  \"description\": \"Delicious new dish\",\n  \"price\": 50000,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/menu",
+              "host": ["{{base_url}}"],
+              "path": ["menu"]
+            },
+            "description": "Membuat menu item baru (admin/chef)"
+          }
+        },
+        {
+          "name": "Update Menu Item",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Menu Item\",\n  \"description\": \"Updated description\",\n  \"price\": 55000,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/menu/{{sample_menu_item_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["menu", "{{sample_menu_item_id}}"]
+            },
+            "description": "Update menu item (admin/chef)"
+          }
+        },
+        {
+          "name": "Delete Menu Item",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/menu/{{sample_menu_item_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["menu", "{{sample_menu_item_id}}"]
+            },
+            "description": "Hapus menu item (admin/chef)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🎯 Sessions",
+      "item": [
+        {
+          "name": "Get All Sessions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/sessions",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "sessions"]
+            },
+            "description": "Mendapatkan semua dining sessions"
+          }
+        },
+        {
+          "name": "Get Session by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/sessions/{{active_session_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "sessions", "{{active_session_id}}"]
+            },
+            "description": "Mendapatkan detail session berdasarkan ID"
+          }
+        },
+        {
+          "name": "Create Session",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"table_code\": \"T01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/sessions",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "sessions"]
+            },
+            "description": "Membuat dining session baru untuk table"
+          }
+        },
+        {
+          "name": "End Session",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/sessions/{{active_session_id}}/end",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "sessions", "{{active_session_id}}", "end"]
+            },
+            "description": "Mengakhiri dining session"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🛒 Orders",
+      "item": [
+        {
+          "name": "Get All Orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/orders",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "orders"]
+            },
+            "description": "Mendapatkan semua orders"
+          }
+        },
+        {
+          "name": "Get Order by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/orders/{{active_order_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "orders", "{{active_order_id}}"]
+            },
+            "description": "Mendapatkan detail order berdasarkan ID"
+          }
+        },
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": \"{{active_session_id}}\",\n  \"items\": [\n    {\n      \"menu_item_id\": \"{{sample_menu_item_id}}\",\n      \"qty\": 2\n    }\n  ],\n  \"note\": \"Test order\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/orders",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "orders"]
+            },
+            "description": "Membuat order baru untuk session"
+          }
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"confirmed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/orders/{{active_order_id}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "orders", "{{active_order_id}}", "status"]
+            },
+            "description": "Update status order (pending -> confirmed -> preparing -> ready -> served)"
+          }
+        },
+        {
+          "name": "Cancel Order",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/orders/{{active_order_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "orders", "{{active_order_id}}"]
+            },
+            "description": "Cancel order (hanya jika status masih pending/confirmed)"
+          }
+        }
+      ]
+    }
+  ]
+}
