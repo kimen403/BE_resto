@@ -1,0 +1,179 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+.env.backup
+.env.new
+# Keep template files
+!.env.example
+!.env.production.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+*.lcov
+.nyc_output
+
+# Compiled binary addons (https://nodejs.org/api/addons.html)
+build/Release
+
+# Dependency directories
+jspm_packages/
+
+# TypeScript v1 declaration files
+typings/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Optional npm cache directory
+.npm
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# dotenv environment variables file
+.env.backup
+.env.new
+
+# parcel-bundler cache (https://parceljs.org/)
+.cache
+.parcel-cache
+
+# Next.js build output
+.next
+
+# Nuxt.js build / generate output
+.nuxt
+dist
+
+# Storybook build outputs
+.out
+.storybook-out
+
+# Temporary folders
+tmp/
+temp/
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# IDE - IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# IDE - Eclipse
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+.metadata
+bin/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Windows
+*.stackdump
+
+# Database
+*.sqlite
+*.sqlite3
+*.db
+
+# Prisma
+/generated/
+prisma/migrations/
+!prisma/migrations/migration_lock.toml
+!prisma/schema.prisma
+!prisma/seed.js
+
+# Test results
+test-results/
+test-output/
+*.spec.js.snap
+
+# Postman
+postman/test-results.json
+postman/*.backup
+# Keep collections and environments for development
+!postman/*.postman_collection.json
+!postman/*.postman_environment.json
+
+# Config files with sensitive data
+config/database/
+config/*.json
+!config/config.example.json
+# Keep basic config folder structure
+!config/
+
+# Build artifacts
+dist/
+build/
+
+# Backup files
+*.backup
+*.bak
+*.old
+.env.backup
+.env.new
+
+# Test files (keep organized test files, exclude temporary ones)
+test-*.js
+!tests/
+local-test-*.js
+
+# Process files
+*.pid
+
+# Watch files
+watch
